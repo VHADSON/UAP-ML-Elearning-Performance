@@ -343,8 +343,8 @@ def render_animated_spline_chart(mode="Semua"):
   .wrap {{ position: relative; width: 100%; height: 270px; padding: 8px 6px 4px 6px; }}
   svg {{ width: 100%; height: 100%; overflow: visible; }}
   .line-draw {{
-    stroke-dasharray: 900;
-    stroke-dashoffset: 900;
+    stroke-dasharray: 1100;
+    stroke-dashoffset: 1100;
     animation: drawLine 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }}
   .line-flow {{
@@ -403,14 +403,14 @@ def render_animated_spline_chart(mode="Semua"):
   <svg id="svg" viewBox="0 0 640 215"></svg>
 </div>
 <script>
-  const labels = ["Accuracy", "Precision", "Recall", "F1-Score"];
-  const xgb = [66.85, 65.45, 66.85, 61.65];
-  const mlp = [66.06, 63.86, 66.06, 60.91];
+  const labels = ["Accuracy", "Precision", "Recall", "F1-Weighted", "F1-Macro"];
+  const xgb = [66.85, 65.45, 66.85, 61.65, 44.76];
+  const mlp = [66.33, 64.37, 66.33, 61.14, 44.02];
   const showXgb = {str(show_xgb).lower()};
   const showMlp = {str(show_mlp).lower()};
 
   const W = 640, H = 215, padL = 48, padR = 32, padT = 18, padB = 34;
-  const minY = 58, maxY = 69.5;
+  const minY = 40, maxY = 72;
   const xPos = i => padL + (i * (W - padL - padR) / (labels.length - 1));
   const yPos = v => padT + (maxY - v) * (H - padT - padB) / (maxY - minY);
 
@@ -442,19 +442,19 @@ def render_animated_spline_chart(mode="Semua"):
     </defs>
   `;
 
-  [60, 63, 66, 69].forEach(g => {{
+  [40, 50, 60, 70].forEach(g => {{
     let y = yPos(g);
     markup += `<line x1="${{padL}}" y1="${{y}}" x2="${{W-padR}}" y2="${{y}}" stroke="#ECF0EE" stroke-width="1"/>`;
     markup += `<text x="${{padL-10}}" y="${{y+4}}" font-size="11" fill="#829189" text-anchor="end">${{g}}%</text>`;
   }});
 
   labels.forEach((lbl, i) => {{
-    markup += `<text x="${{xPos(i)}}" y="${{H-10}}" font-size="12" font-weight="500" fill="#5D6C64" text-anchor="middle">${{lbl}}</text>`;
+    markup += `<text x="${{xPos(i)}}" y="${{H-10}}" font-size="11.5" font-weight="500" fill="#5D6C64" text-anchor="middle">${{lbl}}</text>`;
   }});
 
   if (showXgb) {{
     let p = smoothPath(xgb);
-    let area = p + ` L ${{xPos(3)}} ${{H-padB}} L ${{xPos(0)}} ${{H-padB}} Z`;
+    let area = p + ` L ${{xPos(labels.length - 1)}} ${{H-padB}} L ${{xPos(0)}} ${{H-padB}} Z`;
     markup += `<path class="area-fade" d="${{area}}" fill="url(#xgbArea)"/>`;
     markup += `<path class="line-draw" d="${{p}}" fill="none" stroke="#1D3A2A" stroke-width="3.2" stroke-linecap="round"/>`;
     markup += `<path class="line-flow" d="${{p}}" fill="none" stroke="#9CE0BF" stroke-width="2" stroke-opacity="0.65"/>`;
@@ -462,7 +462,7 @@ def render_animated_spline_chart(mode="Semua"):
 
   if (showMlp) {{
     let p = smoothPath(mlp);
-    let area = p + ` L ${{xPos(3)}} ${{H-padB}} L ${{xPos(0)}} ${{H-padB}} Z`;
+    let area = p + ` L ${{xPos(labels.length - 1)}} ${{H-padB}} L ${{xPos(0)}} ${{H-padB}} Z`;
     markup += `<path class="area-fade" d="${{area}}" fill="url(#mlpArea)"/>`;
     markup += `<path class="line-draw" d="${{p}}" fill="none" stroke="#54A07B" stroke-width="2.8" stroke-linecap="round"/>`;
     markup += `<path class="line-flow" d="${{p}}" fill="none" stroke="#D8F3E5" stroke-width="1.6" stroke-opacity="0.7"/>`;
@@ -481,7 +481,7 @@ def render_animated_spline_chart(mode="Semua"):
   svg.innerHTML = markup;
 
   svg.querySelectorAll(".dot-hit").forEach(dot => {{
-    dot.addEventListener("mouseenter", e => {{
+    dot.addEventListener("mouseenter", () => {{
       dot.setAttribute("r", "8.5");
       const rect = svg.getBoundingClientRect();
       const wrapRect = wrap.getBoundingClientRect();
@@ -574,7 +574,7 @@ def render_animated_donut(items, center_top="34.8K", center_sub="Data Uji"):
   const leg = document.getElementById("dleg");
 
   let offset = 0;
-  items.forEach((it, idx) => {{
+  items.forEach(it => {{
     const pct = (it.value / total) * 100;
     const len = (it.value / total) * C;
     const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
@@ -589,7 +589,7 @@ def render_animated_donut(items, center_top="34.8K", center_sub="Data Uji"):
     offset += len;
 
     const focus = () => {{
-      ctop.textContent = pct.toFixed(1) + "%";
+      ctop.textContent = pct.toFixed(2) + "%";
       csub.textContent = it.label;
       ctop.style.color = it.color;
     }};
@@ -604,7 +604,7 @@ def render_animated_donut(items, center_top="34.8K", center_sub="Data Uji"):
 
     const row = document.createElement("div");
     row.className = "lg-item";
-    row.innerHTML = `<span><i class="dot" style="background:${{it.color}}"></i>${{it.label}}</span><b>${{pct.toFixed(1)}}%</b>`;
+    row.innerHTML = `<span><i class="dot" style="background:${{it.color}}"></i>${{it.label}}</span><b>${{pct.toFixed(2)}}%</b>`;
     row.addEventListener("mouseenter", () => {{
       circle.setAttribute("stroke-width", "30");
       focus();
@@ -659,7 +659,7 @@ with st.sidebar:
         '<span class="ms-icon" style="font-size:15px; color:#8ED1B2;">database</span> Dataset OULAD'
         '</div>'
         '<div style="font-size:0.72rem; color:#C1D8CB; margin-top:4px; line-height:1.45;">'
-        '173.912 baris asesmen<br>20 kolom fitur &amp; target<br>80:20 Train-Test Split'
+        '173.912 baris asesmen<br>20 kolom &rarr; 57 fitur proses<br>80:20 Stratified Split'
         '</div></div>',
         unsafe_allow_html=True
     )
@@ -721,6 +721,11 @@ def status_pill_html(label):
     }
     return f'<span class="status-pill {cls_map.get(label, "pill-pass")}"><span class="pill-dot"></span>{label}</span>'
 
+def make_cm_labels(cm):
+    row_sum = cm.sum(axis=1, keepdims=True)
+    pct = cm / row_sum * 100
+    return [[f"{cm[i, j]:,}<br>({pct[i, j]:.1f}%)" for j in range(cm.shape[1])] for i in range(cm.shape[0])]
+
 # ==========================================
 # HALAMAN 1: DASHBOARD
 # ==========================================
@@ -730,11 +735,11 @@ if menu == "Dashboard":
 
     k1, k2, k3, k4 = st.columns(4)
     with k1:
-        st.markdown('<div class="dash-card"><div class="kpi-label"><span class="ms-icon kpi-icon" style="font-size:17px;">table_rows</span> Total Data Latih &amp; Uji</div><div class="kpi-value">173,912</div><div class="kpi-trend">20 kolom tergabung</div></div>', unsafe_allow_html=True)
+        st.markdown('<div class="dash-card"><div class="kpi-label"><span class="ms-icon kpi-icon" style="font-size:17px;">table_rows</span> Total Data Latih &amp; Uji</div><div class="kpi-value">173,912</div><div class="kpi-trend">20 kolom &rarr; 57 fitur proses</div></div>', unsafe_allow_html=True)
     with k2:
-        st.markdown('<div class="dash-card"><div class="kpi-label"><span class="ms-icon kpi-icon" style="font-size:17px;">monitoring</span> Akurasi XGBoost</div><div class="kpi-value">66.85%</div><div class="kpi-trend">+0.79% dibanding MLP</div></div>', unsafe_allow_html=True)
+        st.markdown('<div class="dash-card"><div class="kpi-label"><span class="ms-icon kpi-icon" style="font-size:17px;">monitoring</span> Akurasi XGBoost</div><div class="kpi-value">66.85%</div><div class="kpi-trend">+0.52% (+179 benar) vs MLP</div></div>', unsafe_allow_html=True)
     with k3:
-        st.markdown('<div class="dash-card"><div class="kpi-label"><span class="ms-icon kpi-icon" style="font-size:17px;">neurology</span> Akurasi MLP (FNN)</div><div class="kpi-value">66.06%</div><div class="kpi-trend muted">F1-Score weighted 0.6091</div></div>', unsafe_allow_html=True)
+        st.markdown('<div class="dash-card"><div class="kpi-label"><span class="ms-icon kpi-icon" style="font-size:17px;">neurology</span> Akurasi MLP (FNN)</div><div class="kpi-value">66.33%</div><div class="kpi-trend muted">F1-Weighted 61.14% | Macro 44.02%</div></div>', unsafe_allow_html=True)
     with k4:
         st.markdown(f'<div class="dash-card"><div class="kpi-label"><span class="ms-icon kpi-icon" style="font-size:17px;">history</span> Simulasi Sesi Ini</div><div class="kpi-value">{len(st.session_state.history)}</div><div class="kpi-trend muted">Model aktif: {selected_model}</div></div>', unsafe_allow_html=True)
 
@@ -752,13 +757,13 @@ if menu == "Dashboard":
 
     with c_right:
         with st.container(border=True):
-            st.markdown('<div class="card-title" style="margin-bottom:2px;">Distribusi Kelas Target</div><div class="card-kicker" style="margin-bottom:4px;">Arahkan kursor ke segmen untuk detail</div>', unsafe_allow_html=True)
+            st.markdown('<div class="card-title" style="margin-bottom:2px;">Distribusi Kelas Target</div><div class="card-kicker" style="margin-bottom:4px;">Total 173,912 data (proporsi identik di Train &amp; Test)</div>', unsafe_allow_html=True)
             render_animated_donut([
-                {"label": "Pass", "value": 21205, "color": "#1D3A2A"},
-                {"label": "Fail", "value": 5693, "color": "#D95D5D"},
-                {"label": "Distinction", "value": 5266, "color": "#4A8B71"},
-                {"label": "Withdrawn", "value": 2619, "color": "#EFA653"}
-            ])
+                {"label": "Pass", "value": 106021, "color": "#1D3A2A"},
+                {"label": "Fail", "value": 28466, "color": "#D95D5D"},
+                {"label": "Distinction", "value": 26330, "color": "#4A8B71"},
+                {"label": "Withdrawn", "value": 13095, "color": "#EFA653"}
+            ], center_top="173.9K", center_sub="Total Data")
 
     st.markdown('<div style="height:1.1rem;"></div>', unsafe_allow_html=True)
 
@@ -766,12 +771,12 @@ if menu == "Dashboard":
     with b_left:
         st.markdown(
             '<div class="dash-card">'
-            '<div class="card-header"><div class="card-title"><span class="ms-icon" style="color:#4A8B71;">insights</span> Performa per Kelas (XGBoost)</div><span class="card-kicker">Test Set Report</span></div>'
-            '<table class="clean-table"><thead><tr><th>Kelas Target</th><th>Support</th><th>Precision</th><th>Recall</th><th>F1-Score</th></tr></thead><tbody>'
-            '<tr><td><span class="status-pill pill-pass"><span class="pill-dot"></span>Pass</span></td><td>21,205</td><td>0.68</td><td><span class="mini-bar-bg"><span class="mini-bar-fill" style="width:94%; background:linear-gradient(90deg,#1D3A2A,#3D7A59,#1D3A2A);"></span></span>0.94</td><td><b>0.79</b></td></tr>'
-            '<tr><td><span class="status-pill pill-distinction"><span class="pill-dot"></span>Distinction</span></td><td>5,266</td><td>0.67</td><td><span class="mini-bar-bg"><span class="mini-bar-fill" style="width:26%; background:linear-gradient(90deg,#4A8B71,#7AC1A3,#4A8B71);"></span></span>0.26</td><td><b>0.38</b></td></tr>'
-            '<tr><td><span class="status-pill pill-fail"><span class="pill-dot"></span>Fail</span></td><td>5,693</td><td>0.60</td><td><span class="mini-bar-bg"><span class="mini-bar-fill" style="width:26%; background:linear-gradient(90deg,#D95D5D,#EE8B8B,#D95D5D);"></span></span>0.26</td><td><b>0.37</b></td></tr>'
-            '<tr><td><span class="status-pill pill-withdrawn"><span class="pill-dot"></span>Withdrawn</span></td><td>2,619</td><td>0.57</td><td><span class="mini-bar-bg"><span class="mini-bar-fill" style="width:17%; background:linear-gradient(90deg,#EFA653,#F7CB8B,#EFA653);"></span></span>0.17</td><td><b>0.26</b></td></tr>'
+            '<div class="card-header"><div class="card-title"><span class="ms-icon" style="color:#4A8B71;">insights</span> Performa per Kelas (XGBoost)</div><span class="card-kicker">Test Set — 34,783 baris</span></div>'
+            '<table class="clean-table"><thead><tr><th>Kelas Target</th><th>Support (%)</th><th>Precision</th><th>Recall</th><th>F1-Score</th></tr></thead><tbody>'
+            '<tr><td><span class="status-pill pill-pass"><span class="pill-dot"></span>Pass</span></td><td>21,205 (60.96%)</td><td>0.68</td><td><span class="mini-bar-bg"><span class="mini-bar-fill" style="width:94%; background:linear-gradient(90deg,#1D3A2A,#3D7A59,#1D3A2A);"></span></span>0.94</td><td><b>0.79</b></td></tr>'
+            '<tr><td><span class="status-pill pill-distinction"><span class="pill-dot"></span>Distinction</span></td><td>5,266 (15.14%)</td><td>0.67</td><td><span class="mini-bar-bg"><span class="mini-bar-fill" style="width:26%; background:linear-gradient(90deg,#4A8B71,#7AC1A3,#4A8B71);"></span></span>0.26</td><td><b>0.38</b></td></tr>'
+            '<tr><td><span class="status-pill pill-fail"><span class="pill-dot"></span>Fail</span></td><td>5,693 (16.37%)</td><td>0.60</td><td><span class="mini-bar-bg"><span class="mini-bar-fill" style="width:26%; background:linear-gradient(90deg,#D95D5D,#EE8B8B,#D95D5D);"></span></span>0.26</td><td><b>0.37</b></td></tr>'
+            '<tr><td><span class="status-pill pill-withdrawn"><span class="pill-dot"></span>Withdrawn</span></td><td>2,619 (7.53%)</td><td>0.57</td><td><span class="mini-bar-bg"><span class="mini-bar-fill" style="width:17%; background:linear-gradient(90deg,#EFA653,#F7CB8B,#EFA653);"></span></span>0.17</td><td><b>0.26</b></td></tr>'
             '</tbody></table></div>',
             unsafe_allow_html=True
         )
@@ -779,9 +784,9 @@ if menu == "Dashboard":
         st.markdown(
             '<div class="dash-card">'
             '<div class="card-header"><div class="card-title"><span class="ms-icon" style="color:#C97A1B;">campaign</span> Catatan Analisis Utama</div></div>'
-            '<div class="alert-row"><div class="alert-icon-box bg-rose"><span class="ms-icon" style="font-size:18px;">warning</span></div><div><div class="alert-title">Ketidakseimbangan Kelas</div><div class="alert-desc">Kelas Pass mendominasi 60.96% data uji sehingga recall kelas minoritas lebih rendah.</div></div></div>'
-            '<div class="alert-row"><div class="alert-icon-box bg-amber"><span class="ms-icon" style="font-size:18px;">schedule</span></div><div><div class="alert-title">Pengaruh date_submitted (SHAP)</div><div class="alert-desc">Waktu pengumpulan tugas menjadi indikator terkuat risiko Withdrawn.</div></div></div>'
-            '<div class="alert-row"><div class="alert-icon-box bg-sky"><span class="ms-icon" style="font-size:18px;">analytics</span></div><div><div class="alert-title">Faktor Nilai (score) Dominan</div><div class="alert-desc">Skor asesmen memiliki nilai mean(|SHAP|) tertinggi (~2.1) untuk membedakan Distinction &amp; Fail.</div></div></div>'
+            '<div class="alert-row"><div class="alert-icon-box bg-rose"><span class="ms-icon" style="font-size:18px;">warning</span></div><div><div class="alert-title">Bias Kelas Mayoritas (Imbalance)</div><div class="alert-desc">Pass mendominasi 60.96% data. F1-Weighted (61.65%) jauh di atas F1-Macro (44.76%).</div></div></div>'
+            '<div class="alert-row"><div class="alert-icon-box bg-amber"><span class="ms-icon" style="font-size:18px;">schedule</span></div><div><div class="alert-title">Pengaruh date_submitted (SHAP)</div><div class="alert-desc">Fitur terkuat untuk Withdrawn (unggul di atas score karena nilai Withdrawn sering masih tinggi).</div></div></div>'
+            '<div class="alert-row"><div class="alert-icon-box bg-sky"><span class="ms-icon" style="font-size:18px;">analytics</span></div><div><div class="alert-title">score &amp; date Mendominasi Global</div><div class="alert-desc">SHAP global XGBoost dipimpin oleh score, date_submitted, dan date (tenggat waktu).</div></div></div>'
             '</div>',
             unsafe_allow_html=True
         )
@@ -886,37 +891,102 @@ elif menu == "Prediksi Mahasiswa":
 # HALAMAN 3: EVALUASI MODEL
 # ==========================================
 elif menu == "Evaluasi Model":
-    st.markdown('<div class="page-title">Evaluasi Model</div>', unsafe_allow_html=True)
-    st.markdown('<div class="page-subtitle">Perbandingan langsung Confusion Matrix antara XGBoost dan Feedforward Neural Network (MLP).</div>', unsafe_allow_html=True)
+    st.markdown('<div class="page-title">Evaluasi Model &amp; Transparansi Data</div>', unsafe_allow_html=True)
+    st.markdown('<div class="page-subtitle">Perbandingan metrik lengkap, Confusion Matrix (jumlah &amp; persen per baris), serta verifikasi EDA &amp; Preprocessing.</div>', unsafe_allow_html=True)
 
-    cm_xgb = np.array([[1388, 12, 3861, 5], [51, 1506, 3937, 199], [602, 552, 19918, 133], [42, 439, 1699, 439]])
-    cm_mlp = np.array([[1409, 31, 3819, 7], [43, 1423, 3952, 275], [574, 757, 19735, 139], [49, 485, 1675, 410]])
+    # Ringkasan Perbandingan Model
+    st.markdown(
+        '<div class="dash-card" style="margin-bottom:1.1rem;">'
+        '<div class="card-header"><div class="card-title"><span class="ms-icon" style="color:#1D3A2A;">leaderboard</span> Ringkasan Perbandingan Model</div><span class="card-kicker">Selisih Akurasi XGBoost vs MLP: <b>+0.52% (+179 prediksi benar)</b></span></div>'
+        '<table class="clean-table"><thead><tr>'
+        '<th>Model</th><th>Accuracy</th><th>Precision (W)</th><th>Recall (W)</th><th>F1-Weighted</th><th>F1-Macro</th><th>Prediksi Benar</th>'
+        '</tr></thead><tbody>'
+        '<tr><td><b>XGBoost</b> <span class="status-pill pill-pass" style="margin-left:6px;"><span class="pill-dot"></span>Terbaik</span></td><td><b>66.85%</b></td><td><b>65.45%</b></td><td><b>66.85%</b></td><td><b>61.65%</b></td><td><b>44.76%</b></td><td><b>23,251 / 34,783</b></td></tr>'
+        '<tr><td><b>Feedforward NN (MLP)</b></td><td>66.33%</td><td>64.37%</td><td>66.33%</td><td>61.14%</td><td>44.02%</td><td>23,072 / 34,783</td></tr>'
+        '</tbody></table></div>',
+        unsafe_allow_html=True
+    )
+
+    cm_xgb = np.array([
+        [1388, 12, 3861, 5],
+        [51, 1506, 3937, 199],
+        [602, 552, 19918, 133],
+        [42, 439, 1699, 439]
+    ])
+    cm_mlp = np.array([
+        [1434, 33, 3790, 9],
+        [39, 1357, 3976, 321],
+        [514, 686, 19832, 173],
+        [54, 414, 1702, 449]
+    ])
     cm_labels = ["Distinction", "Fail", "Pass", "Withdrawn"]
 
     m1, m2 = st.columns(2)
     with m1:
         with st.container(border=True):
-            st.markdown('<div class="card-title"><span class="ms-icon" style="color:#1D3A2A;">grid_on</span> Confusion Matrix — XGBoost</div>', unsafe_allow_html=True)
+            st.markdown('<div class="card-title"><span class="ms-icon" style="color:#1D3A2A;">grid_on</span> Confusion Matrix — XGBoost</div><div class="card-kicker">Benar: 23,251 / 34,783 (66.85%) &bull; Persen = proporsi per baris aktual</div>', unsafe_allow_html=True)
             fig_cm1 = go.Figure(data=go.Heatmap(
                 z=cm_xgb, x=cm_labels, y=cm_labels,
                 colorscale=[[0, "#F2F7F4"], [0.5, "#68A387"], [1, "#1D3A2A"]],
-                text=cm_xgb, texttemplate="%{text}",
+                text=make_cm_labels(cm_xgb), texttemplate="%{text}",
                 hovertemplate="Aktual: %{y}<br>Prediksi: %{x}<br>Jumlah: %{z:,}<extra></extra>"
             ))
-            fig_cm1.update_layout(height=345, margin=dict(l=10, r=10, t=20, b=10), paper_bgcolor="rgba(0,0,0,0)", yaxis=dict(autorange="reversed", title="Aktual"), xaxis=dict(title="Prediksi"), font=dict(family="Plus Jakarta Sans", size=12))
+            fig_cm1.update_layout(height=360, margin=dict(l=10, r=10, t=18, b=10), paper_bgcolor="rgba(0,0,0,0)", yaxis=dict(autorange="reversed", title="Aktual"), xaxis=dict(title="Prediksi"), font=dict(family="Plus Jakarta Sans", size=11.5))
             st.plotly_chart(fig_cm1, use_container_width=True, config={"displayModeBar": False})
 
     with m2:
         with st.container(border=True):
-            st.markdown('<div class="card-title"><span class="ms-icon" style="color:#4A8B71;">grid_on</span> Confusion Matrix — MLP (FNN)</div>', unsafe_allow_html=True)
+            st.markdown('<div class="card-title"><span class="ms-icon" style="color:#4A8B71;">grid_on</span> Confusion Matrix — MLP (FNN)</div><div class="card-kicker">Benar: 23,072 / 34,783 (66.33%) &bull; Best Epoch: 25 / 25</div>', unsafe_allow_html=True)
             fig_cm2 = go.Figure(data=go.Heatmap(
                 z=cm_mlp, x=cm_labels, y=cm_labels,
                 colorscale=[[0, "#F2F7F4"], [0.5, "#7FB3A1"], [1, "#2A6F58"]],
-                text=cm_mlp, texttemplate="%{text}",
+                text=make_cm_labels(cm_mlp), texttemplate="%{text}",
                 hovertemplate="Aktual: %{y}<br>Prediksi: %{x}<br>Jumlah: %{z:,}<extra></extra>"
             ))
-            fig_cm2.update_layout(height=345, margin=dict(l=10, r=10, t=20, b=10), paper_bgcolor="rgba(0,0,0,0)", yaxis=dict(autorange="reversed", title="Aktual"), xaxis=dict(title="Prediksi"), font=dict(family="Plus Jakarta Sans", size=12))
+            fig_cm2.update_layout(height=360, margin=dict(l=10, r=10, t=18, b=10), paper_bgcolor="rgba(0,0,0,0)", yaxis=dict(autorange="reversed", title="Aktual"), xaxis=dict(title="Prediksi"), font=dict(family="Plus Jakarta Sans", size=11.5))
             st.plotly_chart(fig_cm2, use_container_width=True, config={"displayModeBar": False})
+
+    st.markdown('<div style="height:1.1rem;"></div>', unsafe_allow_html=True)
+
+    # Baris Transparansi EDA & Preprocessing
+    e1, e2, e3 = st.columns([1, 1.35, 1.15])
+    with e1:
+        st.markdown(
+            '<div class="dash-card">'
+            '<div class="card-header"><div class="card-title"><span class="ms-icon" style="color:#C97A1B;">cleaning_services</span> Missing Values</div><span class="card-kicker">Sebelum Imputasi</span></div>'
+            '<table class="clean-table"><thead><tr><th>Kolom</th><th>Kosong</th><th>%</th><th>Strategi</th></tr></thead><tbody>'
+            '<tr><td><code>score</code></td><td>173</td><td>0.10%</td><td>Median</td></tr>'
+            '<tr><td><code>date</code></td><td>2,865</td><td>1.65%</td><td>Median</td></tr>'
+            '<tr><td><code>imd_band</code></td><td>7,697</td><td>4.43%</td><td>Modus</td></tr>'
+            '</tbody></table>'
+            '<div style="font-size:0.75rem; color:#6E7D75; margin-top:10px; line-height:1.45;">'
+            '<b>date:</b> Median 129 | Mean 130.6<br>'
+            '<b>date_submitted:</b> Median 116 | Mean 116.0 (ekor outlier s.d. ~hari 600)'
+            '</div></div>',
+            unsafe_allow_html=True
+        )
+    with e2:
+        st.markdown(
+            '<div class="dash-card">'
+            '<div class="card-header"><div class="card-title"><span class="ms-icon" style="color:#1D3A2A;">pie_chart</span> Verifikasi Stratified Split (80:20)</div><span class="card-kicker">57 fitur pasca-encoding</span></div>'
+            '<table class="clean-table"><thead><tr><th>Kelas</th><th>Train (139,129)</th><th>Test (34,783)</th></tr></thead><tbody>'
+            '<tr><td><b>Distinction</b></td><td>21,064 (15.14%)</td><td>5,266 (15.14%)</td></tr>'
+            '<tr><td><b>Fail</b></td><td>22,773 (16.37%)</td><td>5,693 (16.37%)</td></tr>'
+            '<tr><td><b>Pass</b></td><td>84,816 (60.96%)</td><td>21,205 (60.96%)</td></tr>'
+            '<tr><td><b>Withdrawn</b></td><td>10,476 (7.53%)</td><td>2,619 (7.53%)</td></tr>'
+            '</tbody></table></div>',
+            unsafe_allow_html=True
+        )
+    with e3:
+        st.markdown(
+            '<div class="dash-card">'
+            '<div class="card-header"><div class="card-title"><span class="ms-icon" style="color:#366C91;">bar_chart</span> Top 5 Fitur Global (SHAP)</div><span class="card-kicker">XGBoost (500 sampel)</span></div>'
+            '<div class="alert-row"><div class="alert-icon-box bg-sky"><b style="font-size:0.85rem;">1</b></div><div><div class="alert-title"><code>score</code></div><div class="alert-desc">Paling dominan membedakan Distinction &amp; Fail.</div></div></div>'
+            '<div class="alert-row"><div class="alert-icon-box bg-amber"><b style="font-size:0.85rem;">2</b></div><div><div class="alert-title"><code>date_submitted</code></div><div class="alert-desc">Indikator utama untuk prediksi kelas Withdrawn.</div></div></div>'
+            '<div class="alert-row"><div class="alert-icon-box bg-rose"><b style="font-size:0.85rem;">3</b></div><div><div class="alert-title"><code>date</code>, <code>highest_education</code>, <code>weight</code></div><div class="alert-desc">Tenggat waktu, pendidikan &lt; A Level, dan bobot tugas.</div></div></div>'
+            '</div>',
+            unsafe_allow_html=True
+        )
 
 # ==========================================
 # HALAMAN 4: RIWAYAT SIMULASI

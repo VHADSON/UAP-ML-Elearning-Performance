@@ -1,58 +1,80 @@
-<div align="center">
+# ELearn Analytics — Prediksi Hasil Akhir Belajar Mahasiswa (OULAD)
 
-# 🎓 ELearn Analytics
-
-### Prediksi Hasil Belajar Mahasiswa di Platform E-Learning
-
-Aplikasi Web AI interaktif untuk memprediksi hasil akhir belajar mahasiswa (**Pass**, **Distinction**, **Fail**, **Withdrawn**) pada platform _e-learning_ menggunakan perbandingan **XGBoost** & **Feedforward Neural Network (MLP)** yang dilengkapi **Explainable AI (SHAP)**.
-
-<br/>
-
-![Python](https://img.shields.io/badge/Python-3.10+-1D3A2A?style=for-the-badge&logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-Web%20App-2F6649?style=for-the-badge&logo=streamlit&logoColor=white)
-![XGBoost](https://img.shields.io/badge/XGBoost-66.85%25-3A815C?style=for-the-badge&logo=xgboost&logoColor=white)
-![TensorFlow](https://img.shields.io/badge/TensorFlow-MLP%2066.06%25-4A8B71?style=for-the-badge&logo=tensorflow&logoColor=white)
-![SHAP](https://img.shields.io/badge/Explainable%20AI-SHAP-E2B463?style=for-the-badge&logoColor=white)
-
-<br/>
-
-[**🚀 Live Demo**](#-5-live-demo-link) • [**📖 Deskripsi Proyek**](#-1-project-description) • [**⚙️ Instalasi**](#-2-installation-steps) • [**🤖 Model**](#-3-model-description) • [**📊 Hasil & Analisis**](#-4-results-and-analysis)
-
-</div>
+Proyek **UAP Machine Learning** untuk memprediksi hasil akhir belajar mahasiswa pada platform e-learning (`Pass`, `Distinction`, `Fail`, `Withdrawn`) menggunakan **XGBoost** dan **Feedforward Neural Network (MLP)**, dilengkapi penjelasan **Explainable AI (SHAP)** serta dashboard interaktif berbasis **Streamlit**.
 
 ---
 
-## 📖 1. Project Description
+## Ringkasan Dataset & Preprocessing
 
-### Latar Belakang
+- **Sumber Data:** Open University Learning Analytics Dataset (OULAD) — gabungan 4 tabel: `studentAssessment.csv`, `assessments.csv`, `studentInfo.csv`, dan `courses.csv`.
+- **Ukuran Dataset Gabungan:** `173,912` baris × `20` kolom.
+- **Fitur Akhir (Pasca-Preprocessing):** `57` fitur (`8` numerik dengan `SimpleImputer(median)` + `StandardScaler`, dan `9` kategorikal dengan `SimpleImputer(most_frequent)` + `OneHotEncoder`).
+- **Pembagian Data:** `80:20` Stratified Split (`Train: 139,129` baris | `Test: 34,783` baris) untuk menjaga proporsi kelas identik di kedua set.
 
-Pembelajaran daring melalui platform _e-learning_ (Learning Management System) menghasilkan data interaksi, profil demografi, dan riwayat asesmen mahasiswa dalam jumlah besar. Mendeteksi potensi kegagalan belajar sejak dini sangat penting bagi institusi pendidikan agar dapat memberikan intervensi tepat waktu kepada mahasiswa yang berisiko gagal (_Fail_) atau mengundurkan diri (_Withdrawn_).
+### Penanganan _Missing Values_
 
-### Tujuan Pengembangan
+| Kolom      | Jumlah Kosong | Persentase (%) | Strategi Imputasi       |
+| :--------- | :-----------: | :------------: | :---------------------- |
+| `score`    |      173      |     0.10%      | Median                  |
+| `date`     |     2,865     |     1.65%      | Median                  |
+| `imd_band` |     7,697     |     4.43%      | Modus (`most_frequent`) |
 
-- Membangun _pipeline preprocessing_ dan melatih **2 model berbeda** pada data tabular berskala besar untuk mengklasifikasikan hasil akhir belajar mahasiswa (`final_result`).
-- Membandingkan performa **XGBoost** dan **Feedforward Neural Network (MLP)** secara objektif menggunakan metrik _Accuracy, Precision, Recall, F1-Score,_ dan _Confusion Matrix_.
-- Menghadirkan antarmuka Web AI modern berbasis **Streamlit** yang dilengkapi visualisasi interaktif serta **Explainable AI (SHAP)** untuk menjelaskan keputusan model secara transparan.
+> Catatan distribusi fitur waktu: `date` memiliki Median `129` (Mean `130.6`) dengan pola _multimodal_, sedangkan `date_submitted` memiliki Median `116` (Mean `116.0`) dengan _outlier_ ekor panjang hingga sekitar hari ke-600.
 
-### Ringkasan Dataset
+### Distribusi Kelas Target (`final_result`)
 
-| Informasi          | Detail                                                                                          |
-| :----------------- | :---------------------------------------------------------------------------------------------- |
-| **Sumber Dataset** | Open University Learning Analytics Dataset (OULAD) — Kaggle                                     |
-| **Tabel Gabungan** | `studentAssessment.csv`, `assessments.csv`, `studentInfo.csv`, `courses.csv`                    |
-| **Ukuran Data**    | **173.912 baris × 20 kolom** _(memenuhi syarat UAP: min. 50.000 baris & 12 kolom)_              |
-| **Kelas Target**   | `Pass`, `Distinction`, `Fail`, `Withdrawn` (4 kelas)                                            |
-| **Split Data**     | 80% Training (**139.129 baris**) : 20% Testing (**34.783 baris**) — _Stratified_                |
-| **Preprocessing**  | Imputasi median/modus, `StandardScaler` (numerik), `OneHotEncoder` (kategorikal) → **57 fitur** |
+| Kelas           | Jumlah Total | Persentase (%) | Train Set | Test Set |
+| :-------------- | :----------: | :------------: | :-------: | :------: |
+| **Pass**        |   106,021    |     60.96%     |  84,816   |  21,205  |
+| **Fail**        |    28,466    |     16.37%     |  22,773   |  5,693   |
+| **Distinction** |    26,330    |     15.14%     |  21,064   |  5,266   |
+| **Withdrawn**   |    13,095    |     7.53%      |  10,476   |  2,619   |
 
 ---
 
-## ⚙️ 2. Installation Steps
+## Hasil Evaluasi Model (Test Set: 34,783 Baris)
 
-Ikuti langkah berikut untuk menjalankan **ELearn Analytics** secara lokal di komputer Anda:
+| Model                    |  Accuracy  | Precision (Weighted) | Recall (Weighted) | F1-Weighted |  F1-Macro  |   Prediksi Benar    |
+| :----------------------- | :--------: | :------------------: | :---------------: | :---------: | :--------: | :-----------------: |
+| **XGBoost** _(Terbaik)_  | **66.85%** |      **65.45%**      |    **66.85%**     | **61.65%**  | **44.76%** | **23,251 / 34,783** |
+| **Feedforward NN (MLP)** |   66.33%   |        64.37%        |      66.33%       |   61.14%    |   44.02%   |   23,072 / 34,783   |
 
-1. **Clone repositori ini:**
-   ```bash
-   git clone [https://github.com/VHADSON/UAP-ML-Elearning-Performance.git](https://github.com/VHADSON/UAP-ML-Elearning-Performance.git)
-   cd UAP-ML-Elearning-Performance
-   ```
+- **Selisih Performa:** **XGBoost** unggul tipis di seluruh metrik dengan selisih akurasi **+0.52%** (**+179** prediksi benar dibanding MLP).
+- **Pelatihan MLP:** Kurva _training_ dan _validation_ terus membaik hingga **Best Epoch 25/25**.
+- **Performa Recall per Kelas (_Confusion Matrix_):**
+  - **XGBoost:** `Pass` **93.9%** · `Fail` **26.5%** · `Distinction` **26.4%** · `Withdrawn` **16.8%**
+  - **MLP (FNN):** `Pass` **93.5%** · `Distinction` **27.2%** · `Fail` **23.8%** · `Withdrawn` **17.1%**
+- **Temuan Penting (_Class Imbalance_):** Tingginya selisih antara `F1-Weighted` (`61.65%`) dan `F1-Macro` (`44.76%`) menunjukkan kedua model mengalami bias ke kelas mayoritas (`Pass`), di mana sekitar **65%–73%** data aktual kelas minoritas masih salah diprediksi sebagai `Pass`.
+
+---
+
+## Explainable AI (SHAP Global — XGBoost)
+
+Lima fitur paling berpengaruh secara keseluruhan berdasarkan `mean(|SHAP value|)`:
+
+1. **`score`** — paling dominan membedakan kelas `Distinction` dan `Fail`.
+2. **`date_submitted`** — indikator terkuat untuk memprediksi kelas `Withdrawn`.
+3. **`date`** — tenggat waktu asesmen.
+4. **`highest_education_Lower Than A Level`** — latar belakang pendidikan.
+5. **`weight`** — bobot asesmen.
+
+---
+
+## Fitur Aplikasi Web (Streamlit)
+
+- **Dashboard:** KPI terbaru, grafik _spline_ interaktif perbandingan 5 metrik (termasuk `F1-Macro`), _donut chart_ distribusi kelas, tabel performa per kelas, dan catatan analisis utama.
+- **Prediksi Mahasiswa:** Simulasi prediksi real-time menggunakan **XGBoost** atau **MLP**, lengkap dengan probabilitas dan grafik **SHAP lokal** per mahasiswa.
+- **Evaluasi Model & Transparansi Data:** Tabel perbandingan model, **Confusion Matrix** dengan jumlah dan persentase per baris aktual, tabel _missing values_, verifikasi _stratified split_, serta ringkasan Top 5 fitur SHAP global.
+- **Riwayat Simulasi:** Mencatat seluruh hasil prediksi selama sesi berlangsung.
+
+---
+
+## Cara Menjalankan di Lokal
+
+```bash
+# 1. Install dependensi
+pip install -r requirements.txt
+
+# 2. Jalankan aplikasi Streamlit
+streamlit run app.py
+```
