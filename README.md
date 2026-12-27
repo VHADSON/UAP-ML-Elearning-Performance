@@ -1,5 +1,9 @@
 # ELearn Analytics — Prediksi Hasil Akhir Belajar Mahasiswa (OULAD)
 
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://uap-ml-elearning-performance-3n4wyffygzs5evny6cxtv7.streamlit.app/)
+
+**Live Demo:** [https://uap-ml-elearning-performance-3n4wyffygzs5evny6cxtv7.streamlit.app/](https://uap-ml-elearning-performance-3n4wyffygzs5evny6cxtv7.streamlit.app/)
+
 Proyek **UAP Machine Learning** untuk memprediksi hasil akhir belajar mahasiswa pada platform e-learning (`Pass`, `Distinction`, `Fail`, `Withdrawn`) menggunakan **XGBoost** dan **Feedforward Neural Network (MLP)**, dilengkapi penjelasan **Explainable AI (SHAP)** serta dashboard interaktif berbasis **Streamlit**.
 
 ---
@@ -61,6 +65,8 @@ Lima fitur paling berpengaruh secara keseluruhan berdasarkan `mean(|SHAP value|)
 ---
 
 ## Fitur Aplikasi Web (Streamlit)
+
+Akses langsung aplikasi di: **[ELearn Analytics — Streamlit App](https://uap-ml-elearning-performance-3n4wyffygzs5evny6cxtv7.streamlit.app/)**
 
 - **Dashboard:** KPI terbaru, grafik _spline_ interaktif perbandingan 5 metrik (termasuk `F1-Macro`), _donut chart_ distribusi kelas, tabel performa per kelas, dan catatan analisis utama.
 - **Prediksi Mahasiswa:** Simulasi prediksi real-time menggunakan **XGBoost** atau **MLP**, lengkap dengan probabilitas dan grafik **SHAP lokal** per mahasiswa.
